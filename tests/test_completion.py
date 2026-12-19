@@ -7,7 +7,8 @@
   * a kind with no helper offers nothing (control);
   * install: bash writes the file and a link per program, a sourcing line only on macOS / without
     bash-completion 2, a backup; zsh writes ~/.zfunc/_TOOL with the fpath line before compinit; a second
-    install leaves the startup file alone; Windows and an unknown shell are refused; --dry-run writes nothing.
+    install leaves the startup file alone (also one from the old `completion install`); an unknown shell is refused;
+    Windows installs PowerShell; --dry-run writes nothing.
 """
 import argparse
 import json
@@ -167,6 +168,22 @@ def main():
         ok("tl tab completion" in prof.read_text(), "bash on macOS: the sourcing line")
         comp.install("tl", "# script\n", ["tl"], "bash", home=home, environ=env, platform="darwin")
         ok(prof.read_text().count("tl tab completion") == 1, "a second install leaves the startup file alone")
+        old = Path(tmp, "old-home")
+        old.mkdir()
+        (old / ".bash_profile").write_text("# tl tab completion (added by `tl completion install`)\n. x\n")
+        lines = comp.install("tl", "# script\n", ["tl"], "bash", home=old, environ=env, platform="darwin")
+        ok("already has" in " ".join(lines) and (old / ".bash_profile").read_text().count("tl tab completion") == 1,
+           "a line from `tl completion install` (the old form) counts: no second line")
+        ok("`tl install completion`" in " ".join(lines), "the messages name `tl install completion`")
+        r = subprocess.run([sys.executable, "-m", "cli_lexicon.cli", "install", "completion", "--shell", "bash", "-n"],
+                           capture_output=True, text=True, env={**os.environ, "HOME": str(old),
+                                                                "PYTHONPATH": os.path.join(HERE, "..", "src")})
+        ok(r.returncode == 0 and r.stdout.startswith("would write"), "cli-lexicon install completion -n")
+        r = subprocess.run([sys.executable, "-m", "cli_lexicon.cli", "completion", "install", "--shell", "bash", "-n"],
+                           capture_output=True, text=True, env={**os.environ, "HOME": str(old),
+                                                                "PYTHONPATH": os.path.join(HERE, "..", "src")})
+        ok(r.returncode == 0 and "is now `cli-lexicon install completion`" in r.stderr and "would write" in r.stdout,
+           "the old form still works, with a note")
         zrc = home / ".zshrc"
         zrc.write_text("export X=1\nautoload -Uz compinit && compinit\n")
         comp.install("tl", "#compdef tl\n", ["tl"], "zsh", home=home, environ={}, platform="linux")

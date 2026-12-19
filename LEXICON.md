@@ -11,7 +11,7 @@ One vocabulary for the command lines of **fk** (fiber-kit), **ndm** (neurosuite-
 * A **verb** says what is done (`list`, `run`, `copy`). It is lowercase, words joined by `-`
   (`add-video`, `export-skeleton`).
 * A **noun** follows a verb that acts on kinds of things: `list models`, `list steps`,
-  `install klusters-plugin`, `completion install`.
+  `install klusters-plugin`, `install completion`.
 * A tool that is a suite of step programs runs a step by its name: `ndm pca …` = `ndm_pca …`,
   `fk autosort …` = `fiber-autosort …`. The tool's own verbs win over step names.
 * `TOOL` alone prints the help (or, for a GUI tool, opens it); a misspelt verb is refused with
@@ -24,7 +24,7 @@ One vocabulary for the command lines of **fk** (fiber-kit), **ndm** (neurosuite-
 | `help [topic]` | the verbs, or one verb's help; the same as `TOOL --help`, `TOOL VERB --help` | |
 | `version` | the version, and the contracts kept with other tools; the same as `TOOL --version` | `--json` |
 | `doctor` | check the installation and the machine; exit 1 when something required is missing | `--json` |
-| `completion bash\|zsh\|powershell\|install` | print the tab-completion script, or install it where the shell finds it | `-n` |
+| `completion bash\|zsh\|powershell` | print the tab-completion script (`install completion` installs it, §11) | |
 
 ## 3. Shared verbs (when a tool does this, it uses this word)
 
@@ -39,7 +39,7 @@ One vocabulary for the command lines of **fk** (fiber-kit), **ndm** (neurosuite-
 | `diff A B` | how one thing differs from another of its kind | | |
 | `compare A B` | two results scored against one reference | | |
 | `clean <what>` | delete derived files; destructive | `-n`, `-y` | `rm`, `delete`, `prune`; `purge` (alias only) |
-| `install <what>` | put a part where the system finds it (a plugin, GPU builds, completion) | `-n` | |
+| `install <what>` | put a part where the system finds it (a plugin, GPU builds, `install completion`) | `-n` | `completion install` (the old form: kept, with a note on stderr, until the release after next) |
 | `upgrade` | convert a project or session to the current layout | `-n` | |
 | `migrate` | make a project of this tool from another tool's (a DeepLabCut project for fdlc) | | |
 
@@ -120,7 +120,7 @@ when there are many; `TOOL help VERB` prints the verb's usage.
 
 ## 11. Tab completion
 
-`TOOL completion install` installs it for the user's shell (`--shell` to choose; `$SHELL`'s, else
+`TOOL install completion` installs it for the user's shell (`--shell` to choose; `$SHELL`'s, else
 PowerShell on Windows):
 
 | shell | where | the startup file |

@@ -42,11 +42,17 @@ def build_parser():
     p.add_argument("--json", action="store_true", help="as JSON")
     p = sub.add_parser("doctor", help="check that the lexicon loads")
     p.add_argument("--json", action="store_true", help="as JSON")
-    p = sub.add_parser("completion", help="tab completion: completion bash|zsh|powershell prints it, install installs it")
-    p.add_argument("shell", choices=["bash", "zsh", "powershell", "install"], help="the shell, or install")
+    p = sub.add_parser("completion", help="tab completion: the script for bash, zsh or PowerShell "
+                                          "(`cli-lexicon install completion` installs it)")
+    p.add_argument("shell", choices=["bash", "zsh", "powershell", "install"],
+                   help="the shell (install: the old form of `cli-lexicon install completion`)")
+    p.add_argument("--shell", dest="install_shell", choices=["bash", "zsh", "powershell"], help=argparse.SUPPRESS)
+    p.add_argument("-n", "--dry-run", action="store_true", help=argparse.SUPPRESS)
+    p = sub.add_parser("install", help="install completion: tab completion where your shell finds it")
+    p.add_argument("what", choices=["completion"], help="what to install")
     p.add_argument("--shell", dest="install_shell", choices=["bash", "zsh", "powershell"],
-                   help="install: for this shell (default: $SHELL's; PowerShell on Windows)")
-    p.add_argument("-n", "--dry-run", action="store_true", help="install: say what would be written")
+                   help="for this shell (default: $SHELL's; PowerShell on Windows)")
+    p.add_argument("-n", "--dry-run", action="store_true", help="say what would be written, write nothing")
     return ap
 
 
@@ -181,10 +187,12 @@ def main(argv=None):
             r("fail", "lexicon", str(e))
         r("ok" if sys.version_info >= (3, 11) else "fail", f"Python {sys.version.split()[0]}", sys.executable)
         return r.finish(f"cli-lexicon {__version__}")
-    if a.cmd == "completion":
+    if a.cmd in ("completion", "install"):
         from . import completion as comp
         spec = completion_spec()
-        if a.shell == "install":
+        if a.cmd == "completion" and a.shell == "install":
+            print("cli-lexicon: " + comp.OLD_FORM.format(tool="cli-lexicon"), file=sys.stderr)
+        if a.cmd == "install" or a.shell == "install":
             try:
                 for line in comp.install("cli-lexicon", comp.script(spec, a.install_shell or comp.detect_shell() or "bash"),
                                          shell=a.install_shell, dry_run=a.dry_run):

@@ -27,8 +27,8 @@ options = ["--json"]
 
 [verbs.completion]
 core = true
-meaning = "tab completion: TOOL completion bash|zsh|powershell prints the script, TOOL completion install installs it"
-words = ["bash", "zsh", "powershell", "install"]
+meaning = "tab completion: TOOL completion bash|zsh|powershell prints the script; TOOL install completion installs it"
+words = ["bash", "zsh", "powershell"]
 
 [verbs.list]
 meaning = "the things of one kind: TOOL list <what>"
