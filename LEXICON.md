@@ -24,7 +24,7 @@ One vocabulary for the command lines of **fk** (fiber-kit), **ndm** (neurosuite-
 | `help [topic]` | the verbs, or one verb's help; the same as `TOOL --help`, `TOOL VERB --help` | |
 | `version` | the version, and the contracts kept with other tools; the same as `TOOL --version` | `--json` |
 | `doctor` | check the installation and the machine; exit 1 when something required is missing | `--json` |
-| `completion bash\|zsh\|install` | print the tab-completion script, or install it where the shell finds it | `-n` |
+| `completion bash\|zsh\|powershell\|install` | print the tab-completion script, or install it where the shell finds it | `-n` |
 
 ## 3. Shared verbs (when a tool does this, it uses this word)
 
@@ -120,11 +120,22 @@ when there are many; `TOOL help VERB` prints the verb's usage.
 
 ## 11. Tab completion
 
-`TOOL completion install` installs it (bash: `~/.local/share/bash-completion/completions/TOOL`, a sourcing
-line only where bash-completion 2 does not load it; zsh: `~/.zfunc/_TOOL` and the `fpath` line before
-compinit; a backup of a startup file before its first change). The script is generated from the tool's
-parser, completes values from disk without starting the tool, and carries the version that made it, so
-`doctor` can say when it is out of date.
+`TOOL completion install` installs it for the user's shell (`--shell` to choose; `$SHELL`'s, else
+PowerShell on Windows):
+
+| shell | where | the startup file |
+|---|---|---|
+| bash (Linux, Git Bash) | `~/.local/share/bash-completion/completions/TOOL` | a sourcing line in `~/.bashrc` only where bash-completion 2 does not load it |
+| bash (macOS) | the same | a sourcing line in `~/.bash_profile` (macOS's bash 3.2 has no bash-completion 2) |
+| zsh (Linux, macOS) | `~/.zfunc/_TOOL` | the `fpath` line before compinit (and compinit where nothing loads it) |
+| PowerShell (Windows 5.1 and 7; pwsh on macOS, Linux) | `%LOCALAPPDATA%\cli-lexicon\completions\TOOL.ps1` (`~/.local/share/powershell/completions/` elsewhere) | a line loading it in the profile PowerShell names (`$PROFILE.CurrentUserAllHosts`) |
+
+A startup file is copied to `FILE.TOOL-backup` before its first change. The script is generated from the
+tool's parser and carries the version that made it, so `doctor` can say when it is out of date. bash and
+zsh complete values from disk without starting the tool, and their scripts run on macOS's bash 3.2 and BSD
+tools (`bash32_problems` checks a script). PowerShell's script holds the command tree and runs the lookup in
+the Python that made it (`python -m cli_lexicon.completion complete`), with the tool's kinds of value from a
+light Python function (`Spec.values`, a module's or a single file's), not from the tool's command line.
 
 ## 12. Changing the lexicon
 

@@ -3,7 +3,7 @@
     cli-lexicon check --entry MODULE:FUNCTION --tool NAME [--declare cli-lexicon.toml] [--json]
     cli-lexicon check --manifest ndm.toml [--declare ...]
     cli-lexicon list verbs|options|exit
-    cli-lexicon help | version | doctor | completion bash|zsh
+    cli-lexicon help | version | doctor | completion bash|zsh|powershell
 """
 from __future__ import annotations
 
@@ -42,9 +42,10 @@ def build_parser():
     p.add_argument("--json", action="store_true", help="as JSON")
     p = sub.add_parser("doctor", help="check that the lexicon loads")
     p.add_argument("--json", action="store_true", help="as JSON")
-    p = sub.add_parser("completion", help="tab completion: completion bash|zsh prints it, completion install installs it")
-    p.add_argument("shell", choices=["bash", "zsh", "install"], help="the shell, or install")
-    p.add_argument("--shell", dest="install_shell", choices=["bash", "zsh"], help="install: for this shell (default: $SHELL's)")
+    p = sub.add_parser("completion", help="tab completion: completion bash|zsh|powershell prints it, install installs it")
+    p.add_argument("shell", choices=["bash", "zsh", "powershell", "install"], help="the shell, or install")
+    p.add_argument("--shell", dest="install_shell", choices=["bash", "zsh", "powershell"],
+                   help="install: for this shell (default: $SHELL's; PowerShell on Windows)")
     p.add_argument("-n", "--dry-run", action="store_true", help="install: say what would be written")
     return ap
 

@@ -28,8 +28,12 @@ Rules L1-L11 are listed in `src/cli_lexicon/check.py`; errors exit 1.
 
 * `cli_lexicon.completion` — tab completion generated from a tool's parsers (§11): the tool describes its
   programs (`describe(parser, path, kind_of)`) and gives the shell helpers that list its values; the engine
-  writes the bash and zsh scripts (aliases such as `fk autosort` → `fiber-autosort` included) and
-  installs them (`install`). `stamp(path)` reads the tool and version an installed script was made by.
+  writes the bash, zsh and PowerShell scripts (aliases such as `fk autosort` → `fiber-autosort` included)
+  and installs them (`install`): Linux, macOS (bash 3.2, zsh; `bash32_problems` checks a script) and
+  Windows (PowerShell 5.1 and 7, Git Bash). For PowerShell a tool gives its kinds of value in Python
+  (`Spec.values = "module:function"`, or `"/path/file.py:function"` to load one file without its package,
+  called as `function(kind, cur, words, cword, variables)` with the spec's `variables`).
+  `stamp(path)` reads the tool and version an installed script was made by.
 * `cli_lexicon.report` — the `doctor` report (§2): ok / warn / FAIL lines, `--json`, exit 1 on a failure.
 
 Both have no dependencies; the projects depend on cli-lexicon for them.
