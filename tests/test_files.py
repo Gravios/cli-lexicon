@@ -35,5 +35,17 @@ buf = io.StringIO()
 with redirect_stdout(buf):
     rc = cli.main(["list", "options"])
 ok(rc == 0 and "--dry-run" in buf.getvalue() and "-n" in buf.getvalue(), "list options")
+# Python 3.9 / 3.10: no tomllib, the tomli backport instead (pyproject's dependency there)
+import subprocess  # noqa: E402
+
+code = ("import sys; sys.modules['tomllib'] = None; import cli_lexicon, cli_lexicon._toml as t; "
+        "print(t.tomllib.__name__, len(cli_lexicon.load()['verbs']))")
+r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                   env={**os.environ, "PYTHONPATH": os.path.join(ROOT, "src")})
+try:
+    import tomli  # noqa: F401
+    ok(r.returncode == 0 and r.stdout.startswith("tomli "), "without tomllib (Python < 3.11): tomli reads the lexicon")
+except ImportError:
+    ok("tomli" in r.stderr, "without tomllib and tomli: the error names tomli (install it to run this check)")
 print(f"test_files: {'PASS' if not fails else 'FAIL'} ({fails} failed)")
 sys.exit(1 if fails else 0)

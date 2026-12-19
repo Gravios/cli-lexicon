@@ -11,10 +11,10 @@ import argparse
 import json
 import os
 import sys
-import tomllib
 
 from . import __version__, lexicon_path, load, model
 from . import check as chk
+from ._toml import tomllib
 
 
 def build_parser():

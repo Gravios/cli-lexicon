@@ -12,7 +12,7 @@ One command-line vocabulary for **fk** (fiber-kit), **ndm** (neurosuite-3), **fd
 ## Check a tool
 
 ```bash
-pip install -e .                    # no dependencies; Python >= 3.11
+pip install -e .                    # Python >= 3.9 (on 3.9 and 3.10 it needs tomli, installed with it)
 cli-lexicon check --entry fiber_kit.plan_steps:main --tool fk --path ~/fiber-kit/src
 cli-lexicon check --entry deeplabcut.workspace.cli:build_parser --tool fdlc --path ~/FreeDLC
 cli-lexicon check --table mufasa.cli.commands:COMMANDS --tool mufasa --path ~/mufasa
