@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cli-lexicon"
-version = "0.1.0"
+version = "0.2.0"
 description = "The shared command-line lexicon of fk, ndm, fdlc and mufasa, and a checker for it"
 readme = "README.md"
 requires-python = ">=3.11"          # tomllib
@@ -23,7 +23,7 @@ packages = ["cli_lexicon"]
 cli_lexicon = ["lexicon.toml"]
 
 [tool.ruff]
-line-length = 125
+line-length = 130
 target-version = "py311"
 
 [tool.ruff.lint]

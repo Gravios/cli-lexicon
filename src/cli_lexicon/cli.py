@@ -44,25 +44,19 @@ def build_parser():
     p.add_argument("--json", action="store_true", help="as JSON")
     p = sub.add_parser("completion", help="tab completion: completion bash|zsh prints it, completion install installs it")
     p.add_argument("shell", choices=["bash", "zsh", "install"], help="the shell, or install")
+    p.add_argument("--shell", dest="install_shell", choices=["bash", "zsh"], help="install: for this shell (default: $SHELL's)")
     p.add_argument("-n", "--dry-run", action="store_true", help="install: say what would be written")
     return ap
 
 
-COMPLETION = """# {shell} completion for cli-lexicon {version}
-_cli_lexicon() {{
-  local cur=${{COMP_WORDS[COMP_CWORD]}}
-  case $COMP_CWORD in
-    1) COMPREPLY=( $(compgen -W "check list help version doctor completion" -- "$cur") ) ;;
-    *) case ${{COMP_WORDS[1]}} in
-         list) COMPREPLY=( $(compgen -W "verbs options exit --json" -- "$cur") ) ;;
-         completion) COMPREPLY=( $(compgen -W "bash zsh install" -- "$cur") ) ;;
-         check) COMPREPLY=( $(compgen -W "--entry --manifest --table --tool --declare --path --json --verbose" -- "$cur")
-                $(compgen -f -- "$cur") ) ;;
-       esac ;;
-  esac
-}}
-{tail}
-"""
+def completion_spec():
+    """cli-lexicon's own completion, made by its own engine."""
+    from . import completion as comp
+
+    def kind_of(prog, dest, helptext, metavar, positional):
+        return comp.FILES if dest in ("manifest", "declare") else (comp.DIRS if dest == "path" else comp.NOTHING)
+    cmd = comp.describe(build_parser(), ["cli-lexicon"], kind_of)
+    return comp.Spec(tool="cli-lexicon", display="cli-lexicon", version=__version__, commands=[cmd])
 
 
 def _load_declare(path):
@@ -176,33 +170,29 @@ def main(argv=None):
             print(f"cli-lexicon {__version__} (lexicon {lex['version']}, {lexicon_path()})")
         return 0
     if a.cmd == "doctor":
+        from .report import Report
+        r = Report(as_json=a.json)
         try:
             lex = load()
             ok = all(k in lex for k in ("verbs", "options", "exit", "names"))
+            r("ok" if ok else "fail", f"lexicon {lex.get('version')}", lexicon_path())
         except (OSError, tomllib.TOMLDecodeError) as e:
-            ok, lex = False, {"version": "?"}
-            print(f"cli-lexicon: {e}", file=sys.stderr)
-        if a.json:
-            print(json.dumps(dict(ok=ok, lexicon=lex.get("version"), python=sys.version.split()[0])))
-        else:
-            print(f"  {'ok  ' if ok else 'FAIL'} lexicon {lex.get('version')} ({lexicon_path() if ok else 'unreadable'})")
-            print(f"  ok   Python {sys.version.split()[0]}")
-        return 0 if ok else 1
+            r("fail", "lexicon", str(e))
+        r("ok" if sys.version_info >= (3, 11) else "fail", f"Python {sys.version.split()[0]}", sys.executable)
+        return r.finish(f"cli-lexicon {__version__}")
     if a.cmd == "completion":
+        from . import completion as comp
+        spec = completion_spec()
         if a.shell == "install":
-            target = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"),
-                                  "bash-completion", "completions", "cli-lexicon")
-            if a.dry_run:
-                print(f"would write {target}")
-                return 0
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with open(target, "w") as fh:
-                fh.write(COMPLETION.format(shell="bash", version=__version__, tail="complete -F _cli_lexicon cli-lexicon"))
-            print(f"wrote {target}")
+            try:
+                for line in comp.install("cli-lexicon", comp.script(spec, a.install_shell or comp.detect_shell() or "bash"),
+                                         shell=a.install_shell, dry_run=a.dry_run):
+                    print(line)
+            except ValueError as e:
+                print(f"cli-lexicon: {e}", file=sys.stderr)
+                return 2
             return 0
-        tail = ("complete -F _cli_lexicon cli-lexicon" if a.shell == "bash"
-                else "autoload -Uz bashcompinit && bashcompinit\ncomplete -F _cli_lexicon cli-lexicon")
-        sys.stdout.write(COMPLETION.format(shell=a.shell, version=__version__, tail=tail))
+        sys.stdout.write(comp.script(spec, a.shell))
         return 0
     return 2
 

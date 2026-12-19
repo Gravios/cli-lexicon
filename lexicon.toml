@@ -80,7 +80,9 @@ options = ["--dry-run"]
 [verbs.upgrade]
 meaning = "convert a project or session to the current layout"
 options = ["--dry-run"]
-aliases = ["migrate"]
+
+[verbs.migrate]
+meaning = "make a project of this tool from another tool's (fdlc migrate: a DeepLabCut project)"
 
 # ── options ──────────────────────────────────────────────────────────────────
 # A reserved short option means only this; the long name is the one to use; `avoid` are long names that

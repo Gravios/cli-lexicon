@@ -24,6 +24,16 @@ The checker reads an argparse parser without running the tool (a `build_parser` 
 with `parse_args` intercepted), a table of commands whose functions each build a parser, or a manifest.
 Rules L1-L11 are listed in `src/cli_lexicon/check.py`; errors exit 1.
 
+## Shared code
+
+* `cli_lexicon.completion` — tab completion generated from a tool's parsers (§11): the tool describes its
+  programs (`describe(parser, path, kind_of)`) and gives the shell helpers that list its values; the engine
+  writes the bash and zsh scripts (aliases such as `fk autosort` → `fiber-autosort` included) and
+  installs them (`install`). `stamp(path)` reads the tool and version an installed script was made by.
+* `cli_lexicon.report` — the `doctor` report (§2): ok / warn / FAIL lines, `--json`, exit 1 on a failure.
+
+Both have no dependencies; the projects depend on cli-lexicon for them.
+
 ## In a project
 
 A project keeps a `cli-lexicon.toml` beside its code:

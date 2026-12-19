@@ -40,7 +40,8 @@ One vocabulary for the command lines of **fk** (fiber-kit), **ndm** (neurosuite-
 | `compare A B` | two results scored against one reference | | |
 | `clean <what>` | delete derived files; destructive | `-n`, `-y` | `rm`, `delete`, `prune`; `purge` (alias only) |
 | `install <what>` | put a part where the system finds it (a plugin, GPU builds, completion) | `-n` | |
-| `upgrade` | convert a project or session to the current layout | `-n` | `migrate` (alias only) |
+| `upgrade` | convert a project or session to the current layout | `-n` | |
+| `migrate` | make a project of this tool from another tool's (a DeepLabCut project for fdlc) | | |
 
 A tool may have verbs of its own (`train`, `annotate`, `subsession`); the lexicon asks only that they do not
 take a word the lexicon gives another meaning.
