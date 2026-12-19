@@ -1,0 +1,8 @@
+# What mufasa would keep in its repository as cli-lexicon.toml (an example).
+tool = "mufasa"
+context = "project"
+lexicon = 1
+
+[[supplement]]                       # `mufasa run all` parses these below the step name
+where = "mufasa run"
+options = ["--from=STEP", "--to=STEP", "--dry-run"]

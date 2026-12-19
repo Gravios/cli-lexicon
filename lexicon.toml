@@ -1,0 +1,182 @@
+# lexicon.toml — the command-line lexicon shared by fk (fiber-kit), ndm (neurosuite-3), fdlc (FreeDLC)
+# and mufasa.  LEXICON.md says the same in prose; the checker (cli-lexicon check) reads this file.
+#
+# A change that makes a conforming tool fail the check bumps `version`; a project declares the version
+# it conforms to in its own cli-lexicon.toml.
+
+version = 1
+
+# ── verbs ────────────────────────────────────────────────────────────────────
+# Every tool has the core verbs.  A tool that does what a shared verb names uses that verb, with that
+# meaning, and the listed options.  `aliases` are accepted spellings that may stay for old scripts;
+# `avoid` are spellings that mean the same and should not be used.
+
+[verbs.help]
+core = true
+meaning = "the commands, or one command's help: TOOL help [topic] (= TOOL --help, TOOL topic --help)"
+
+[verbs.version]
+core = true
+meaning = "the tool's version, and the contracts it keeps"
+options = ["--json"]
+
+[verbs.doctor]
+core = true
+meaning = "check the installation and the machine; exit 1 when something required is missing"
+options = ["--json"]
+
+[verbs.completion]
+core = true
+meaning = "tab completion: TOOL completion bash|zsh prints the script, TOOL completion install installs it"
+words = ["bash", "zsh", "install"]
+
+[verbs.list]
+meaning = "the things of one kind: TOOL list <what>"
+options = ["--json"]
+aliases = ["ls"]
+
+[verbs.info]
+meaning = "what one thing (a file, a project, a model) holds"
+options = ["--json"]
+avoid = ["show", "describe", "inspect"]
+
+[verbs.status]
+meaning = "where a run or a pipeline is, and what to do next"
+options = ["--json"]
+avoid = ["state", "progress"]
+
+[verbs.create]
+meaning = "a new project or session"
+aliases = ["init"]
+avoid = ["new", "make"]
+
+[verbs.run]
+meaning = "run steps of a pipeline: TOOL run [steps] [--from STEP] [--to STEP]"
+options = ["--from", "--to", "--dry-run"]
+
+[verbs.copy]
+meaning = "a copy of a thing under a new name: TOOL copy OLD NEW"
+options = ["--dry-run", "--force"]
+avoid = ["cp", "duplicate", "clone"]
+
+[verbs.diff]
+meaning = "how one thing differs from another of its kind: TOOL diff A B"
+avoid = ["compare-to"]
+
+[verbs.compare]
+meaning = "two results scored against the same reference (models, sorts): TOOL compare A B"
+
+[verbs.clean]
+meaning = "delete derived files"
+destructive = true
+options = ["--dry-run", "--yes"]
+aliases = ["purge"]
+avoid = ["rm", "remove", "delete", "prune"]
+
+[verbs.install]
+meaning = "put a part (a plugin, GPU builds, completion) where the system finds it"
+options = ["--dry-run"]
+
+[verbs.upgrade]
+meaning = "convert a project or session to the current layout"
+options = ["--dry-run"]
+aliases = ["migrate"]
+
+# ── options ──────────────────────────────────────────────────────────────────
+# A reserved short option means only this; the long name is the one to use; `avoid` are long names that
+# mean the same.  takes_value: the option takes a value.
+
+[options."--help"]
+short = "-h"
+meaning = "help, and nothing run"
+
+[options."--version"]
+short = "-V"
+meaning = "the version (top level only)"
+
+[options."--dry-run"]
+short = "-n"
+meaning = "say what would be done, do nothing"
+avoid = ["--dryrun", "--simulate", "--plan-only"]
+
+[options."--yes"]
+short = "-y"
+meaning = "do not ask before a destructive step"
+avoid = ["--assume-yes", "--no-confirm"]
+
+[options."--force"]
+short = "-f"
+meaning = "overwrite what exists; do what would otherwise be refused"
+avoid = ["--overwrite", "--clobber"]
+
+[options."--jobs"]
+short = "-j"
+takes_value = true
+meaning = "processes or threads at once"
+avoid = ["--workers", "--nproc", "--n-jobs"]
+
+[options."--verbose"]
+short = "-v"
+meaning = "more output"
+
+[options."--quiet"]
+short = "-q"
+meaning = "less output"
+
+[options."--out"]
+short = "-o"
+takes_value = true
+meaning = "where the result goes (a file or a folder)"
+avoid = ["--output", "--out-dir", "--outdir", "--output-dir"]
+
+[options."--json"]
+meaning = "machine-readable output on stdout, nothing else there"
+
+[options."--project"]
+short = "-p"
+takes_value = true
+meaning = "the project (its project.toml, a folder inside it); for tools whose context is a project"
+
+[options."--session"]
+short = "-s"
+takes_value = true
+meaning = "the session (its SESSION.yaml, its base path or its folder); for tools whose context is a session"
+
+[options."--group"]
+short = "-g"
+takes_value = true
+meaning = "a spike group (electrode group); repeat for more"
+avoid = ["--elec", "--electrode", "--shank"]
+
+[options."--from"]
+takes_value = true
+meaning = "the first step of a range"
+
+[options."--to"]
+takes_value = true
+meaning = "the last step of a range (included)"
+
+[options."--config"]
+takes_value = true
+meaning = "a configuration file to use instead of the one found"
+
+[options."--count"]
+takes_value = true
+meaning = "how many (frames, spikes, items)"
+avoid = ["--num", "--number"]
+
+# ── exit codes ───────────────────────────────────────────────────────────────
+[exit]
+0 = "done"
+1 = "ran and found a problem: a check failed, a file was missing, the user declined"
+2 = "refused before doing anything: unknown command, wrong options, no context, would overwrite"
+other = "a child step's own code, passed on"
+
+# ── names ────────────────────────────────────────────────────────────────────
+[names]
+verb = "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"            # lowercase, words joined by '-'
+option = "^--[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+value = "^[A-Za-z0-9][A-Za-z0-9_-]*$"             # stage tags, step names, profile names: no '.', no blank
+
+[messages]
+prefix = "TOOL: "                                  # every message on stderr starts with the tool's name

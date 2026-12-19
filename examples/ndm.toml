@@ -1,0 +1,28 @@
+# ndm (neurosuite-3) described for `cli-lexicon check --manifest`: ndm is a bash front end, not argparse.
+# From doc/ndmanager-plugins/commands/ndm.md (2026-12-19).  `ndm <step>` passes on to ndm_<step>.
+tool = "ndm"
+help = "one command for the ndm_* steps, the session file and ndmanager"
+options = ["-h/--help"]
+
+[commands."init"]
+help = "a new SESSION.yaml from the project template"
+options = ["--template=FILE", "--force", "--flat", "--hierarchy"]
+positionals = ["layout", "session"]
+
+[commands."status"]
+help = "where the run of a pipeline file is"
+options = ["--pipeline=NAME", "--short", "--json"]
+positionals = ["session"]
+
+[commands."configure"]
+help = "open the session in ndmanager"
+positionals = ["session"]
+
+[commands."list"]
+help = "probes, spikegroups, programs, steps"
+positionals = ["what"]
+words = ["probes", "spikegroups", "programs", "steps"]
+
+[commands."help"]
+help = "the overview, or a step's own help"
+positionals = ["step"]
