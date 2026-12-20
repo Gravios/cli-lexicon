@@ -3,7 +3,7 @@ import os
 
 from ._toml import tomllib
 
-__version__ = "0.6.1"
+__version__ = "0.7.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 

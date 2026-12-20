@@ -53,7 +53,33 @@ def build_parser():
     p.add_argument("--shell", dest="install_shell", choices=["bash", "zsh", "powershell"],
                    help="for this shell (default: $SHELL's; PowerShell on Windows)")
     p.add_argument("-n", "--dry-run", action="store_true", help="say what would be written, write nothing")
+    p = sub.add_parser("pin", help="pin cli-lexicon in a tool's pyproject.toml (and requirements.lock) to the "
+                                   "commit of its submodule external/cli-lexicon")
+    p.add_argument("--check", action="store_true",
+                   help="only compare: exit 1 when a pin is not the commit the repository records")
+    p.add_argument("--repo", default=".", metavar="DIR", help="the tool's top folder (default: here)")
+    p.add_argument("-n", "--dry-run", action="store_true", help="say what would change, change nothing")
     return ap
+
+
+def cmd_pin(a):
+    from . import pin
+    if a.check or a.dry_run:
+        problems, notes = pin.check(a.repo)
+        for line in notes:
+            print(f"cli-lexicon: {line}", file=sys.stderr)
+        for line in problems:
+            print(f"cli-lexicon: {line}", file=sys.stderr)
+        if not problems:
+            print(f"cli-lexicon is pinned to {pin.recorded(a.repo)[:12]}, the commit of {pin.SUBMODULE}")
+        if a.dry_run and problems:
+            print(f"cli-lexicon pin would write {(pin.checked_out(a.repo) or pin.recorded(a.repo))[:12]}")
+        return 1 if problems and a.check else 0
+    sha, changed = pin.write(a.repo)
+    print(f"cli-lexicon pinned to {sha[:12]}" + (f" in {', '.join(changed)}" if changed else " (no change)"))
+    if pin.recorded(a.repo) != sha:
+        print(f"then: git add {pin.SUBMODULE} {' '.join(changed)}")
+    return 0
 
 
 def completion_spec():
@@ -176,6 +202,12 @@ def main(argv=None):
             return 2
     if a.cmd == "list":
         return cmd_list(a)
+    if a.cmd == "pin":
+        try:
+            return cmd_pin(a)
+        except (OSError, ValueError) as e:
+            print(f"cli-lexicon: {e}", file=sys.stderr)
+            return 2
     if a.cmd == "version":
         lex = load()
         if a.json:

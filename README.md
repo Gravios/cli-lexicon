@@ -36,8 +36,10 @@ Rules L1-L11 are listed in `src/cli_lexicon/check.py`; errors exit 1.
   called as `function(kind, cur, words, cword, variables)` with the spec's `variables`).
   `stamp(path)` reads the tool and version an installed script was made by.
 * `cli_lexicon.report` — the `doctor` report (§2): ok / warn / FAIL lines, `--json`, exit 1 on a failure.
+* `cli_lexicon.pin` — `cli-lexicon pin [--check]`: a project's pins of cli-lexicon follow its submodule
+  ([below](#cli-lexicon-as-a-submodule)).
 
-Both have no dependencies; the projects depend on cli-lexicon for them.
+None has dependencies; the projects depend on cli-lexicon for them.
 
 ## In a project
 
@@ -45,7 +47,7 @@ A project keeps a `cli-lexicon.toml` beside its code:
 
 ```toml
 tool = "fk"
-context = "session"              # or "project"
+context = "session"              # or "project", or "none" (ns3sb)
 lexicon = 1                      # the lexicon version it conforms to
 
 [[exempt]]                       # a finding it cannot fix yet
@@ -61,6 +63,45 @@ options = ["--from=STEP", "--to=STEP", "--dry-run"]
 ```
 
 and a test that runs `cli-lexicon check ... --declare cli-lexicon.toml` (exit 0 when it conforms).
+
+### cli-lexicon as a submodule
+
+Each project keeps cli-lexicon twice, at the same commit: as a git submodule in `external/cli-lexicon`
+(the source at hand: to read, to install editable, offline) and as a pip dependency pinned to that
+commit (`cli-lexicon @ git+https://github.com/Gravios/cli-lexicon.git@<commit>` in `pyproject.toml`, and
+in `requirements.lock` where there is one). A project's test runs `cli-lexicon pin --check`, which
+exits 1 when a pin is not the commit the project records for the submodule.
+
+**Get it.** A new clone:
+
+```bash
+git clone --recurse-submodules https://github.com/Gravios/fiber-kit.git
+```
+
+A clone made without it, or after a pull that moved the submodule:
+
+```bash
+git submodule update --init external/cli-lexicon
+```
+
+`pip install -e .` installs cli-lexicon from GitHub at the pinned commit; without network,
+`pip install -e external/cli-lexicon` first installs it from the submodule. To have git do the
+`submodule update` after every pull and checkout: `git config submodule.recurse true`.
+
+**Update it** to cli-lexicon's newest `main`, in the project's top folder:
+
+```bash
+git submodule update --remote external/cli-lexicon   # the newest commit of cli-lexicon's main
+cli-lexicon pin                                      # writes that commit into the pins
+pip install -e .                                     # installs it
+git add external/cli-lexicon pyproject.toml          # (and requirements.lock)
+git commit -m "cli-lexicon <version>"
+```
+
+`cli-lexicon pin --check` (or `-n`) says what is out of step without changing anything; without
+cli-lexicon installed, `PYTHONPATH=external/cli-lexicon/src python -m cli_lexicon pin` runs it from the
+submodule. Changes to cli-lexicon are made here, in its own repository, not in a project's
+`external/cli-lexicon`: a commit there exists in no other clone until it is pushed to cli-lexicon.
 
 ## Changing the lexicon
 
