@@ -93,7 +93,7 @@ def capture(target, prog, call_args=None):
     intercepted, so it builds its parser and stops before doing anything."""
     mod, fn = target.split(":")
     f = getattr(importlib.import_module(mod), fn)
-    if fn in ("build_parser", "make_parser", "parser", "get_parser"):
+    if fn.lstrip("_") in ("build_parser", "make_parser", "parser", "get_parser"):    # _build_parser: ns3sb
         return f()
     real = (argparse.ArgumentParser.parse_args, argparse.ArgumentParser.parse_known_args)
 

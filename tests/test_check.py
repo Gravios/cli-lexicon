@@ -116,6 +116,27 @@ def main():
     ok(t.subcommands["list"].help == "list things" and any(o.long == ["--json"] for o in t.subcommands["list"].options),
        "a table of commands: each command's parser captured, nothing run")
 
+    # a builder named _build_parser (ns3sb's) is called, not run as a main
+    mod2 = type(sys)("fake_tool2")
+    mod2._build_parser = good_parser
+    sys.modules["fake_tool2"] = mod2
+    ok(isinstance(model.capture("fake_tool2:_build_parser", "tool"), argparse.ArgumentParser), "_build_parser")
+
+    # the declared context: project, session or none (ns3sb); anything else is refused, exit 2
+    import io
+    import tempfile
+    from contextlib import redirect_stderr, redirect_stdout
+    with tempfile.TemporaryDirectory() as tmp:
+        for context, want in (("none", 0), ("projetc", 2)):
+            path = os.path.join(tmp, f"{context}.toml")
+            with open(path, "w") as fh:
+                fh.write(f'tool = "tool"\ncontext = "{context}"\n')
+            err = io.StringIO()
+            with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                rc = cli.main(["check", "--entry", "fake_tool2:_build_parser", "--tool", "tool", "--declare", path])
+            ok(rc == want and (want == 0 or "one of project, session, none" in err.getvalue()),
+               f"context = {context!r}: exit {want} ({rc}, {err.getvalue().strip()[:80]})")
+
     with open(os.path.join(HERE, "..", "LEXICON.md")) as fh:
         doc = fh.read()
     shorts = {spec["short"] for spec in lex["options"].values() if spec.get("short")}

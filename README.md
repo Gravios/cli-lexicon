@@ -1,13 +1,13 @@
 # cli-lexicon
 
-One command-line vocabulary for **fk** (fiber-kit), **ndm** (neurosuite-3), **fdlc** (FreeDLC) and
-**mufasa**, and a checker that holds each tool to it.
+One command-line vocabulary for **fk** (fiber-kit), **ndm** (neurosuite-3), **fdlc** (FreeDLC),
+**mufasa** and **ns3sb** (ns3-sort-bench), and a checker that holds each tool to it.
 
 * [LEXICON.md](LEXICON.md) — the lexicon in prose: grammar, core and shared verbs, reserved options,
   context, exit codes, output, destructive verbs, names, help, completion.
 * [lexicon.toml](lexicon.toml) — the same, for programs (the checker reads it).
-* [docs/survey-2026-12-19.md](docs/survey-2026-12-19.md) — the four command lines side by side, what each
-  breaks, and the change each needs.
+* [docs/survey-2026-12-19.md](docs/survey-2026-12-19.md) — the first four command lines side by side, what
+  each breaks, and the change each needs; ns3sb, which joined on 2026-12-20, at its end.
 
 ## Check a tool
 
@@ -16,12 +16,13 @@ pip install -e .                    # Python >= 3.9 (on 3.9 and 3.10 it needs to
 cli-lexicon check --entry fiber_kit.plan_steps:main --tool fk --path ~/fiber-kit/src
 cli-lexicon check --entry deeplabcut.workspace.cli:build_parser --tool fdlc --path ~/FreeDLC
 cli-lexicon check --table mufasa.cli.commands:COMMANDS --tool mufasa --path ~/mufasa
+cli-lexicon check --entry ns3_sort_bench.cli.main:_build_parser --tool ns3sb --path ~/ns3-sort-bench/src
 cli-lexicon check --manifest examples/ndm.toml             # ndm: a bash front end, described in TOML
 cli-lexicon list verbs | options | exit                     # the lexicon itself
 ```
 
-The checker reads an argparse parser without running the tool (a `build_parser` is called; a `main` runs
-with `parse_args` intercepted), a table of commands whose functions each build a parser, or a manifest.
+The checker reads an argparse parser without running the tool (a `build_parser` or `_build_parser` is
+called; a `main` runs with `parse_args` intercepted), a table of commands whose functions each build a parser, or a manifest.
 Rules L1-L11 are listed in `src/cli_lexicon/check.py`; errors exit 1.
 
 ## Shared code

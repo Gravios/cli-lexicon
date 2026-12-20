@@ -18,8 +18,8 @@ from ._toml import tomllib
 
 
 def build_parser():
-    ap = argparse.ArgumentParser(prog="cli-lexicon", description="The command-line lexicon of fk, ndm, fdlc and "
-                                                                 "mufasa, and a checker for it.")
+    ap = argparse.ArgumentParser(prog="cli-lexicon", description="The command-line lexicon of fk, ndm, fdlc, "
+                                                                 "mufasa and ns3sb, and a checker for it.")
     ap.add_argument("-V", "--version", action="version", version=f"cli-lexicon {__version__}")
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("check", help="check a tool's command line against the lexicon")
@@ -66,11 +66,18 @@ def completion_spec():
     return comp.Spec(tool="cli-lexicon", display="cli-lexicon", version=__version__, commands=[cmd])
 
 
+CONTEXTS = ("project", "session", "none")       # LEXICON.md 5
+
+
 def _load_declare(path):
     if not path:
         return {}
     with open(path, "rb") as fh:
-        return tomllib.load(fh)
+        decl = tomllib.load(fh)
+    context = decl.get("context", "")
+    if context and context not in CONTEXTS:
+        raise ValueError(f"{path}: context = {context!r}: one of {', '.join(CONTEXTS)} (LEXICON.md 5)")
+    return decl
 
 
 def supplement(root, decl):
@@ -164,7 +171,7 @@ def main(argv=None):
     if a.cmd == "check":
         try:
             return cmd_check(a)
-        except (OSError, RuntimeError, ImportError, tomllib.TOMLDecodeError) as e:
+        except (OSError, RuntimeError, ImportError, ValueError, tomllib.TOMLDecodeError) as e:
             print(f"cli-lexicon: {e}", file=sys.stderr)
             return 2
     if a.cmd == "list":
