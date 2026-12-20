@@ -72,21 +72,25 @@ commit (`cli-lexicon @ git+https://github.com/Gravios/cli-lexicon.git@<commit>` 
 in `requirements.lock` where there is one). A project's test runs `cli-lexicon pin --check`, which
 exits 1 when a pin is not the commit the project records for the submodule.
 
-**Get it.** A new clone:
+**Get it.** A new clone, with the project's address (`git clone --recurse-submodules` alone only prints
+git's usage):
 
 ```bash
-git clone --recurse-submodules https://github.com/Gravios/fiber-kit.git
+git clone --recurse-submodules https://github.com/Gravios/fiber-kit.git      # or neurosuite-3, FreeDLC,
+                                                                             # mufasa, ns3-sort-bench
 ```
 
-A clone made without it, or after a pull that moved the submodule:
+A clone you already have (made without `--recurse-submodules`, or from before the submodule), in its
+folder:
 
 ```bash
+git pull
 git submodule update --init external/cli-lexicon
+git config submodule.recurse true    # once: later pulls and checkouts keep the submodule in step
 ```
 
 `pip install -e .` installs cli-lexicon from GitHub at the pinned commit; without network,
-`pip install -e external/cli-lexicon` first installs it from the submodule. To have git do the
-`submodule update` after every pull and checkout: `git config submodule.recurse true`.
+`pip install -e external/cli-lexicon` first installs it from the submodule.
 
 **Update it** to cli-lexicon's newest `main`, in the project's top folder:
 
