@@ -133,7 +133,8 @@ PowerShell on Windows):
 A startup file is copied to `FILE.TOOL-backup` before its first change. The script is generated from the
 tool's parser and carries the version that made it, so `doctor` can say when it is out of date. bash and
 zsh complete values from disk without starting the tool, and their scripts run on macOS's bash 3.2 and BSD
-tools (`bash32_problems` checks a script). PowerShell's script holds the command tree and runs the lookup in
+tools (`bash32_problems` checks a script). A value with a colon (`lab:/data/s.yaml`) is one word to the
+script, although bash splits it at the colon. PowerShell's script holds the command tree and runs the lookup in
 the Python that made it (`python -m cli_lexicon.completion complete`), with the tool's kinds of value from a
 light Python function (`Spec.values`, a module's or a single file's), not from the tool's command line.
 

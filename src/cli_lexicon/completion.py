@@ -22,6 +22,10 @@ Kinds of value (an option's or a positional's):
 use `_T_awk_*` and other variables given in `Spec.variables`.  Completing runs no Python: the helpers
 read the disk with globs and awk.
 
+bash splits a word at ':' (COMP_WORDBREAKS); the script joins it again before reading the line, and its
+answers keep only what follows the word's last ':', the part bash replaces.  A helper sees the joined
+words in COMP_WORDS.
+
 `Spec.aliases` [(word, program)] makes `TOOL word ...` complete as `program ...` (fk autosort ...).
 """
 from __future__ import annotations
@@ -152,7 +156,30 @@ _@T@_complete_kind() {  # $1: kind, or kinds joined by +; $2: the word being com
   done
 }
 
-_@T@_complete() {
+_@T@_complete() {  # bash splits a word at ':' (COMP_WORDBREAKS): lab:/data/x.yaml comes as lab, :, /data/x.yaml
+  local -a cw=()
+  local j w glue=0 ccw=0 head line=${COMP_LINE:0:COMP_POINT}
+  for (( j = 0; j < ${#COMP_WORDS[@]}; j++ )); do
+    w=${COMP_WORDS[j]}
+    if [[ $w == : ]] && (( ${#cw[@]} > 1 )); then
+      cw[${#cw[@]}-1]="${cw[${#cw[@]}-1]}:"; glue=1
+    elif (( glue )) && ! [[ $j == "$COMP_CWORD" && -z $w && $line == *[[:space:]] ]]; then
+      cw[${#cw[@]}-1]="${cw[${#cw[@]}-1]}$w"; glue=0
+    else
+      cw+=("$w"); glue=0
+    fi
+    (( j == COMP_CWORD )) && ccw=$(( ${#cw[@]} - 1 ))
+  done
+  COMP_WORDS=("${cw[@]}"); COMP_CWORD=$ccw
+  _@T@_complete_words
+  # bash replaces only what follows the last ':' of the word: the answers lose what precedes it
+  if [[ ${cw[ccw]} == *:* ]]; then
+    head=${cw[ccw]%"${cw[ccw]##*:}"}
+    for (( j = 0; j < ${#COMPREPLY[@]}; j++ )); do COMPREPLY[j]=${COMPREPLY[j]#"$head"}; done
+  fi
+}
+
+_@T@_complete_words() {  # COMP_WORDS with each word whole
   local cur=${COMP_WORDS[COMP_CWORD]} prev=${COMP_WORDS[COMP_CWORD-1]} prog=${COMP_WORDS[0]##*/}
   local path="" w i opts subs kind="" repeats=0 vals=""
   local -a pos=()

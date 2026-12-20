@@ -43,6 +43,7 @@ def parsers():
     p.add_argument("--mode", choices=["fast", "slow"], help="mode")
     p.add_argument("--out", help="output file")
     p.add_argument("--thing", help="a thing")
+    p.add_argument("--key", help="a key with a colon")
     p = sub.add_parser("list", aliases=["ls"], help="list")
     p.add_argument("what", choices=["a", "b"])
     st = argparse.ArgumentParser(prog="tl-stage")
@@ -53,11 +54,12 @@ def parsers():
 
 def kind_of(prog, dest, helptext, metavar, positional):
     return {"group": "groups", "steps": "steps", "from_": "steps", "out": comp.FILES, "in_": "tags",
-            "thing": "nohelper+groups"}.get(dest, comp.NOTHING)
+            "thing": "nohelper+groups", "key": "keys"}.get(dest, comp.NOTHING)
 
 
 BASH = r'''
-_tl_values() { case $1 in groups) printf '%s\n' 5 7 9 ;; steps) printf '%s\n' detect sort sortb ;; esac; }
+_tl_values() { case $1 in groups) printf '%s\n' 5 7 9 ;; steps) printf '%s\n' detect sort sortb ;;
+                          keys) printf '%s\n' lab:x lab:y sim ;; esac; }
 _tl_kind_tags() { COMPREPLY+=( $(compgen -W "fc_a fc_b" -- "$1") ); }
 '''
 ZSH = r'''
@@ -82,9 +84,11 @@ def main():
         Path(sp).write_text(b)
         ok(comp.stamp(sp) == ("toolkit", "1.2.3"), "the stamp")
 
-        def t(*words):
+        def t(*words, line=None):
             drive = (f"source {sp}\nCOMP_WORDS=(" + " ".join(f"'{w}'" for w in words) + ")\n"
-                     "COMP_CWORD=$(( ${#COMP_WORDS[@]} - 1 )); COMPREPLY=(); _tl_complete; printf '%s\\n' \"${COMPREPLY[@]}\"\n")
+                     + (f"COMP_LINE='{line}'; COMP_POINT=${{#COMP_LINE}}\n" if line is not None else "")
+                     + "COMP_CWORD=$(( ${#COMP_WORDS[@]} - 1 )); COMPREPLY=(); _tl_complete\n"
+                     + "printf '%s\\n' \"${COMPREPLY[@]}\"\n")
             r = subprocess.run(["bash", "-c", drive], cwd=tmp, capture_output=True, text=True)
             return [w for w in r.stdout.split("\n") if w]
         ok(t("tl", "") == ["run", "list", "ls"], "subcommands, aliases too")
@@ -100,6 +104,16 @@ def main():
         ok(t("tl", "stage", "7", "--in", "") == ["fc_a", "fc_b"], "an alias completes as its program (own completer)")
         ok(t("tl-stage", "") == ["5", "7", "9"], "the program itself")
         ok("tl.bash" in t("tl", "run", "7", "--out", "tl."), "files")
+        # bash splits a word at ':' (COMP_WORDBREAKS): lab:x comes as lab, :, x
+        ok(t("tl", "run", "7", "--key", "la") == ["lab:x", "lab:y"], "a value with a colon")
+        ok(t("tl", "run", "7", "--key", "lab", ":") == ["x", "y"], "after the colon: what follows it")
+        ok(t("tl", "run", "7", "--key", "lab", ":", "y") == ["y"], "a word split at ':' is one word")
+        ok(t("tl", "run", "--key", "lab", ":", "x", "--mode", "") == ["fast", "slow"],
+           "an option after a value with a colon")
+        ok(sorted(t("tl", "run", "--key", "lab", ":", "x", "")) == ["5", "7", "9"],
+           "a value with a colon is not a positional")
+        ok(t("tl", "run", "7", "--key", "lab", ":", "", line="tl run 7 --key lab: ") == ["detect", "sort", "sortb"],
+           "a blank after the colon ends the word (control)")
 
         # the lookup in Python (PowerShell's), the same answers as bash's
         def values(kind, cur, words, cword, variables):
