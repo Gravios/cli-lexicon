@@ -8,7 +8,7 @@ version = "0.6.1"
 description = "The shared command-line lexicon of fk, ndm, fdlc, mufasa and ns3sb, and a checker for it"
 readme = "README.md"
 requires-python = ">=3.9"
-license = {text = "BSD-3-Clause"}
+license = {file = "LICENSE"}
 authors = [{name = "Justin Graboski", email = "justingraboski@gmail.com"}]
 dependencies = ["tomli>=1.1; python_version < '3.11'"]  # tomllib before 3.11
 
