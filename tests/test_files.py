@@ -47,5 +47,13 @@ try:
     ok(r.returncode == 0 and r.stdout.startswith("tomli "), "without tomllib (Python < 3.11): tomli reads the lexicon")
 except ImportError:
     ok("tomli" in r.stderr, "without tomllib and tomli: the error names tomli (install it to run this check)")
+# doctor: Python 3.9 is enough (requires-python), so 3.9 and 3.10 are not a problem
+code = ("import sys, io, json; from contextlib import redirect_stdout; sys.version_info = (3, 9, 0); "
+        "import cli_lexicon.cli as c; b = io.StringIO()\n"
+        "with redirect_stdout(b): rc = c.main(['doctor', '--json'])\n"
+        "d = json.loads(b.getvalue()); print(rc, [x['level'] for x in d['checks'] if x['what'].startswith('Python')])")
+r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                   env={**os.environ, "PYTHONPATH": os.path.join(ROOT, "src")})
+ok(r.stdout.split() == ["0", "['ok']"], f"doctor on Python 3.9: ok, exit 0 ({r.stdout.strip() or r.stderr[-200:]})")
 print(f"test_files: {'PASS' if not fails else 'FAIL'} ({fails} failed)")
 sys.exit(1 if fails else 0)

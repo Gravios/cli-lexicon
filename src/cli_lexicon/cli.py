@@ -185,7 +185,7 @@ def main(argv=None):
             r("ok" if ok else "fail", f"lexicon {lex.get('version')}", lexicon_path())
         except (OSError, tomllib.TOMLDecodeError) as e:
             r("fail", "lexicon", str(e))
-        r("ok" if sys.version_info >= (3, 11) else "fail", f"Python {sys.version.split()[0]}", sys.executable)
+        r("ok" if sys.version_info >= (3, 9) else "fail", f"Python {sys.version.split()[0]}", sys.executable)
         return r.finish(f"cli-lexicon {__version__}")
     if a.cmd in ("completion", "install"):
         from . import completion as comp
