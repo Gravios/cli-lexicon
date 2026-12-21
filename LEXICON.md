@@ -1,7 +1,7 @@
 # The command-line lexicon (version 1)
 
 One vocabulary for the command lines of **fk** (fiber-kit), **ndm** (neurosuite-3), **fdlc** (FreeDLC),
-**mufasa** and **ns3sb** (ns3-sort-bench): the same word means the same thing in each, and the same thing is said with the same word.
+**mufasa**, **ns3sb** (ns3-sort-bench) and **gb** (gitbox): the same word means the same thing in each, and the same thing is said with the same word.
 `lexicon.toml` is the machine-readable copy; `cli-lexicon check` holds a tool to it.
 
 ## 1. Grammar
@@ -87,8 +87,8 @@ A listing's first line says which one it used and how (`Project: /data/K7 (the c
 none found, the tool says how to name one and exits 2. A tool never takes the other kind's option.
 
 A tool may have no context: ns3sb works on one plan per user (`$NS3_SORT_BENCH_PLAN`, else
-`~/.config/ns3-sort-bench/plan.yaml`). Its `cli-lexicon.toml` says `context = "none"`, and it takes
-neither option.
+`~/.config/ns3-sort-bench/plan.yaml`), gb on one gitbox folder (`$GITBOX_HOME`, else the one it was
+installed from). Its `cli-lexicon.toml` says `context = "none"`, and it takes neither option.
 
 ## 6. Exit codes
 

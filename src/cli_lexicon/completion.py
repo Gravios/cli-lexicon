@@ -1,4 +1,4 @@
-"""Tab completion for a tool, generated from its parsers (LEXICON.md §11), shared by fk, ndm, fdlc, mufasa, ns3sb.
+"""Tab completion for a tool, generated from its parsers (LEXICON.md §11), shared by fk, ndm, fdlc, mufasa, ns3sb, gb.
 
 The tool hands over a `Spec`: its programs as `Command` trees (`describe(parser, ...)`, with the tool's own
 `kind_of` saying what each value completes to), and the shell code that lists the values of its kinds.
@@ -71,7 +71,7 @@ class Command:
 
 @dataclass
 class Spec:
-    tool: str                        # the command (fk, fdlc, mufasa, ndm, ns3sb)
+    tool: str                        # the command (fk, fdlc, mufasa, ndm, ns3sb, gb)
     display: str                     # the package in the header: "fiber-kit 0.145.0" is display + version
     version: str
     commands: list                   # [Command]: the tool first, then its other programs

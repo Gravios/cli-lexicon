@@ -19,7 +19,7 @@ from ._toml import tomllib
 
 def build_parser():
     ap = argparse.ArgumentParser(prog="cli-lexicon", description="The command-line lexicon of fk, ndm, fdlc, "
-                                                                 "mufasa and ns3sb, and a checker for it.")
+                                                                 "mufasa, ns3sb and gb, and a checker for it.")
     ap.add_argument("-V", "--version", action="version", version=f"cli-lexicon {__version__}")
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("check", help="check a tool's command line against the lexicon")

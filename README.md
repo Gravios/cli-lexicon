@@ -1,13 +1,14 @@
 # cli-lexicon
 
 One command-line vocabulary for **fk** (fiber-kit), **ndm** (neurosuite-3), **fdlc** (FreeDLC),
-**mufasa** and **ns3sb** (ns3-sort-bench), and a checker that holds each tool to it.
+**mufasa**, **ns3sb** (ns3-sort-bench) and **gb** (gitbox), and a checker that holds each tool to it.
 
 * [LEXICON.md](LEXICON.md) — the lexicon in prose: grammar, core and shared verbs, reserved options,
   context, exit codes, output, destructive verbs, names, help, completion.
 * [lexicon.toml](lexicon.toml) — the same, for programs (the checker reads it).
 * [docs/survey-2026-12-19.md](docs/survey-2026-12-19.md) — the first four command lines side by side, what
-  each breaks, and the change each needs; ns3sb, which joined on 2026-12-20, at its end.
+  each breaks, and the change each needs; ns3sb (2026-12-20) and gb (2026-12-21), which joined later, at
+  its end.
 
 ## Check a tool
 
@@ -17,6 +18,7 @@ cli-lexicon check --entry fiber_kit.plan_steps:main --tool fk --path ~/fiber-kit
 cli-lexicon check --entry deeplabcut.workspace.cli:build_parser --tool fdlc --path ~/FreeDLC
 cli-lexicon check --table mufasa.cli.commands:COMMANDS --tool mufasa --path ~/mufasa
 cli-lexicon check --entry ns3_sort_bench.cli.main:_build_parser --tool ns3sb --path ~/ns3-sort-bench/src
+cli-lexicon check --entry gitbox.cli:build_parser --tool gb --path ~/gitbox
 cli-lexicon check --manifest examples/ndm.toml             # ndm: a bash front end, described in TOML
 cli-lexicon list verbs | options | exit                     # the lexicon itself
 ```
@@ -47,7 +49,7 @@ A project keeps a `cli-lexicon.toml` beside its code:
 
 ```toml
 tool = "fk"
-context = "session"              # or "project", or "none" (ns3sb)
+context = "session"              # or "project", or "none" (ns3sb, gb)
 lexicon = 1                      # the lexicon version it conforms to
 
 [[exempt]]                       # a finding it cannot fix yet

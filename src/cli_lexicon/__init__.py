@@ -1,9 +1,9 @@
-"""cli-lexicon: the shared command-line vocabulary of fk, ndm, fdlc, mufasa and ns3sb, and a checker for it."""
+"""cli-lexicon: the shared command-line vocabulary of fk, ndm, fdlc, mufasa, ns3sb and gb, and a checker for it."""
 import os
 
 from ._toml import tomllib
 
-__version__ = "0.7.0"
+__version__ = "0.7.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 

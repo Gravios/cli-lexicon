@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cli-lexicon"
-version = "0.7.0"
-description = "The shared command-line lexicon of fk, ndm, fdlc, mufasa and ns3sb, and a checker for it"
+version = "0.7.1"
+description = "The shared command-line lexicon of fk, ndm, fdlc, mufasa, ns3sb and gb, and a checker for it"
 readme = "README.md"
 requires-python = ">=3.9"
 license = {file = "LICENSE"}
