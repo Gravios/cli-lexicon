@@ -236,6 +236,25 @@ def main():
         exe.chmod(0o755)
         ok(comp.powershell_profiles(home, {"PATH": str(bindir)}, "win32", run=fake)
            == [Path("C:\\Users\\j\\OneDrive\\Documents\\PowerShell\\profile.ps1")], "the profile PowerShell names")
+        # the startup file's line is one word whatever the path holds: sourced by a real bash, a
+        # $XDG_DATA_HOME with a blank and $(...) loads the script and runs nothing
+        if shutil.which("bash"):
+            qhome = Path(tmp, "qhome")
+            qhome.mkdir()
+            xdg = Path(tmp, "data $(touch PWNED) x")
+            comp.install("tl", "TL_LOADED=1\n", ["tl"], "bash", home=qhome, environ={"XDG_DATA_HOME": str(xdg)},
+                         platform="darwin")
+            line = [ln for ln in (qhome / ".bash_profile").read_text().splitlines() if ln.startswith("[ -f")][0]
+            r = subprocess.run(["bash", "-c", line + '\necho "loaded=$TL_LOADED"'], capture_output=True, text=True,
+                               cwd=tmp, env={**os.environ, "HOME": str(qhome)})
+            ok("loaded=1" in r.stdout and not Path(tmp, "PWNED").exists(),
+               f"bash: a path with a blank and $(...) is one word: loaded, nothing run ({line})")
+            bare = xdg / "bash-completion" / "completions" / "tl"
+            r = subprocess.run(["bash", "-c", f"[ -f {bare} ] && . {bare}"], capture_output=True, text=True, cwd=tmp)
+            ok(Path(tmp, "PWNED").exists(), "control: the path written bare runs the $(...)")
+            Path(tmp, "PWNED").unlink(missing_ok=True)
+        ok(comp._tilde(home / ".zfunc", home) == "~/.zfunc" and comp._tilde("/opt/a b", home) == "'/opt/a b'",
+           "a plain path stays bare, one with a blank is quoted")
         lines = comp.install("tl", "x", shell="bash", home=Path(tmp, "dry"), environ=env, platform="linux", dry_run=True)
         ok(lines[0].startswith("would write") and not Path(tmp, "dry").exists(), "--dry-run writes nothing")
     finally:

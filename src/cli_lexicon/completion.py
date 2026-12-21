@@ -665,10 +665,14 @@ def detect_shell(environ=None, platform=None):
 
 
 def _tilde(path, home):
+    """`path` as one word of a startup file: ~/... when it is under home, and quoted when it holds
+    anything but letters, digits and _@%+=:,./- ($XDG_DATA_HOME may hold a blank, or $(...))."""
+    def word(s):
+        return s if re.fullmatch(r"[\w@%+=:,./-]+", s) else sh_single(s)
     try:
-        return "~/" + str(Path(path).relative_to(home))
+        return "~/" + word(str(Path(path).relative_to(home)))
     except ValueError:
-        return str(path)
+        return word(str(path))
 
 
 OLD_FORM = "`{tool} completion install` is now `{tool} install completion`"
