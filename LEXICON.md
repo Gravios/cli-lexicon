@@ -87,8 +87,8 @@ A listing's first line says which one it used and how (`Project: /data/K7 (the c
 none found, the tool says how to name one and exits 2. A tool never takes the other kind's option.
 
 A tool may have no context: ns3sb works on one plan per user (`$NS3_SORT_BENCH_PLAN`, else
-`~/.config/ns3-sort-bench/plan.yaml`), gb on one gitbox folder (`$GITBOX_HOME`, else the one it was
-installed from). Its `cli-lexicon.toml` says `context = "none"`, and it takes neither option.
+`~/.config/ns3-sort-bench/plan.yaml`), gb on one box of patches (`gb set box DIR`, saved in
+`~/.config/gitbox/config.ini`; `$GITBOX_BOX`). Its `cli-lexicon.toml` says `context = "none"`, and it takes neither option.
 
 ## 6. Exit codes
 
